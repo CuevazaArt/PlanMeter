@@ -12,10 +12,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-. (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "lib\Common.ps1")
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $scriptDir "lib\Common.ps1")
+. (Join-Path $scriptDir "lib\Reporting.ps1")
+. (Join-Path $scriptDir "lib\Alerts.ps1")
+
 $root = Get-PlanMeterRoot -CallerRoot $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($root) -or -not (Test-Path (Join-Path $root "lib\Common.ps1"))) {
-    $root = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $root = $scriptDir
 }
 $ConfigPath = Resolve-PlanMeterConfigPath -ConfigPath $ConfigPath -Root $root
 
@@ -330,6 +334,20 @@ if (Test-Path -LiteralPath $mobilePath) {
 
 $mobileRow | Export-Csv -LiteralPath $mobilePath -Append -NoTypeInformation -Encoding UTF8
 
+# Alertas de umbral (anti-spam: una por tipo y dia)
+$prevAlerts = @{}
+if ($prevState -and $prevState.alerts) {
+    foreach ($prop in $prevState.alerts.PSObject.Properties) {
+        $prevAlerts[$prop.Name] = [string]$prop.Value
+    }
+}
+$alertResult = Invoke-PlanMeterAlerts `
+    -Config $config `
+    -LogDirectory $logDir `
+    -DayTotalGb $mobileDayGb `
+    -DayKey $day `
+    -PrevAlertState $prevAlerts
+
 Write-JsonFile -Path $statePath -Object ([pscustomobject]@{
     lastRun         = $timestamp.ToString("o")
     lastBoot        = $bootTime.ToString("o")
@@ -337,14 +355,16 @@ Write-JsonFile -Path $statePath -Object ([pscustomobject]@{
     ssid            = $ssid
     connectedMobile = $onMobile
     sessionMobileGb = $sessionMobileGb
+    alerts          = [pscustomobject]$alertResult.state
     adapters        = [pscustomobject]$newStateAdapters
 })
 
 $runLog = Join-Path $logDir "runs.log"
 $totalDeltaGb = [math]::Round(($totalDeltaRx + $totalDeltaTx) / 1GB, 6)
-$line = "[{0}] reason={1} mobile={2} ssid='{3}' mobile_delta_gb={4} day_gb={5} session_gb={6} all_delta_gb={7}" -f `
+$weekGbText = if ($null -ne $alertResult.weekGb) { [math]::Round([double]$alertResult.weekGb, 4) } else { 0 }
+$line = "[{0}] reason={1} mobile={2} ssid='{3}' mobile_delta_gb={4} day_gb={5} week_gb={6} session_gb={7} all_delta_gb={8}" -f `
     $timestamp.ToString("yyyy-MM-dd HH:mm:ss"), $Reason, $onMobile, $ssid, `
-    ([math]::Round($mobileDeltaGb, 6)), ([math]::Round($mobileDayGb, 6)), $sessionMobileGb, $totalDeltaGb
+    ([math]::Round($mobileDeltaGb, 6)), ([math]::Round($mobileDayGb, 6)), $weekGbText, $sessionMobileGb, $totalDeltaGb
 
 Add-Content -LiteralPath $runLog -Value $line -Encoding UTF8
 Write-Output $line

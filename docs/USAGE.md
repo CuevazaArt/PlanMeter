@@ -1,74 +1,72 @@
-# Uso
+﻿# Uso
 
 ## Medicion manual
 
 ```powershell
 .\Run-Once.ps1
-```
-
-Equivale a:
-
-```powershell
+# o
 .\Measure.ps1 -Reason Manual
 ```
 
-Razones posibles:
-
-| Reason | Cuando se usa |
-|---|---|
-| `Startup` | Al iniciar sesion (tarea programada) |
-| `Interval` | Cada N horas (tarea programada) |
-| `Manual` | Cuando lo ejecutas tu |
-
-## Analisis del plan
+## Analisis completo
 
 ```powershell
 .\Analyze.ps1
 .\Analyze.ps1 -LastDays 30
 ```
 
-Salida tipica:
+Incluye:
 
-- dias observados
-- promedio diario (GB)
-- pico diario (GB)
-- estimado mensual
-- **plan sugerido** = estimado × `planRecommendationMultiplier` (por defecto 1.4)
+- promedio / pico / estimado mensual / plan sugerido
+- desglose laboral vs fin de semana
+- simulador de planes candidatos (`corto` / `ajustado` / `holgado`)
+- export CSV de historial y simulacion
+
+## Alertas
+
+En cada medicion, si superas umbrales de `config.json`:
+
+```json
+"alerts": {
+  "enabled": true,
+  "dailyGb": 1.5,
+  "weeklyGb": 8.0,
+  "showToast": true
+}
+```
+
+- Escribe en `alerts.log`
+- Muestra un toast de Windows (si `showToast` es true)
+- Anti-spam: una alerta por tipo y dia
+
+## Reporte semanal
+
+```powershell
+.\Weekly-Report.ps1
+.\Weekly-Report.ps1 -LastDays 7
+```
+
+Genera en la carpeta de logs:
+
+- `weekly_report_YYYY-MM-DD_a_YYYY-MM-DD.md`
+- `weekly_report_YYYY-MM-DD_a_YYYY-MM-DD.csv`
+
+Con `Install.ps1` se programa automaticamente (domingo 09:00 por defecto).
 
 ## Archivos de log
 
-Ruta por defecto: `%USERPROFILE%\PlanMeter\logs\`
+`%USERPROFILE%\PlanMeter\logs\`
 
-| Archivo | Para que sirve |
+| Archivo | Uso |
 |---|---|
-| `mobile.csv` | Cada medicion de datos moviles |
-| `mobile_daily.csv` | Totales diarios (base del analisis) |
-| `samples.csv` | Muestras por adaptador (WiFi/Ethernet/Mobile) |
-| `daily_totals.csv` | Totales diarios por tipo de enlace |
-| `runs.log` | Bitacora legible de cada ejecucion |
-| `state.json` | Contadores internos para calcular deltas |
-
-## Como clasifica el trafico
-
-1. Lee el SSID actual con `netsh wlan show interfaces`
-2. Si el SSID coincide con `primaryMobileSsidPattern` o `mobileSsids` → `Mobile`
-3. Si es Wi‑Fi normal → `WiFi`
-4. Si es cable → `Ethernet`
-
-Solo el trafico `Mobile` alimenta la recomendacion de plan de datos.
+| `mobile.csv` / `mobile_daily.csv` | Base del plan |
+| `alerts.log` | Umbrales disparados |
+| `weekly_report_*.md` | Resumen semanal |
+| `plan_simulation_*.csv` | Comparativa de planes |
+| `runs.log` | Bitacora |
 
 ## Buenas practicas
 
-1. Deja correr el monitor **al menos 14 dias** (ideal 30).
-2. Usa el equipo con tu rutina normal (no solo dias de prueba).
-3. Si cambias de MiFi o de nombre de red, actualiza `config.json` y reinicia con `Install.ps1`.
-4. La primera muestra tras instalar es baseline (delta 0); el consumo real empieza desde la segunda.
-
-## Exportar evidencia
-
-```powershell
-.\Analyze.ps1 -LastDays 30
-# Genera analysis_YYYYMMDD_HHMMSS.csv en la carpeta de logs
-```
-
-Tambien puedes abrir los CSV en Excel o Google Sheets.
+1. Corre al menos 14-30 dias antes de contratar.
+2. Ajusta `candidatePlansGb` a las ofertas reales de tu operadora.
+3. Si cambias el SSID del MiFi, actualiza `config.json` y reinstala.
