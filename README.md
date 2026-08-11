@@ -13,6 +13,10 @@ Repositorio: https://github.com/CuevazaArt/PlanMeter
 - Clasificacion `Mobile` / `WiFi` / `Ethernet`
 - Historial CSV local (sin nube)
 - Analisis con promedio, pico y **plan sugerido**
+- Desglose **laboral vs fin de semana**
+- **Simulador de planes** (15/20/30/40/50/80/100 GB, configurable)
+- **Alertas** diarias/semanales con toast de Windows
+- **Reporte semanal** automatico (Markdown + CSV)
 
 ## Inicio rapido
 
@@ -24,11 +28,12 @@ notepad config.json   # ajusta primaryMobileSsidPattern (ej. Steren)
 .\Install.ps1         # PowerShell como Administrador
 ```
 
-Luego, cuando tengas varios dias de datos:
+Luego:
 
 ```powershell
 .\Analyze.ps1
 .\Analyze.ps1 -LastDays 30
+.\Weekly-Report.ps1
 ```
 
 ## Documentacion
@@ -36,7 +41,7 @@ Luego, cuando tengas varios dias de datos:
 | Documento | Contenido |
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | Instalacion, actualizacion y desinstalacion |
-| [docs/USAGE.md](docs/USAGE.md) | Uso diario, logs y buenas practicas |
+| [docs/USAGE.md](docs/USAGE.md) | Uso diario, alertas, simulador y reportes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Como funciona por dentro |
 
 ## Estructura
@@ -45,43 +50,31 @@ Luego, cuando tengas varios dias de datos:
 PlanMeter/
   Measure.ps1
   Analyze.ps1
+  Weekly-Report.ps1
   Install.ps1
   Uninstall.ps1
   Run-Once.ps1
   config.example.json
-  lib/Common.ps1
+  lib/
   docs/
-  LICENSE
-  README.md
 ```
 
-## Configuracion minima
-
-En `config.json` (copiado desde `config.example.json`):
+## Configuracion clave
 
 ```json
 {
   "primaryMobileSsidPattern": "Steren",
   "mobileSsids": ["Steren"],
   "intervalHours": 2,
-  "startupDelayMinutes": 2,
-  "planRecommendationMultiplier": 1.4
+  "candidatePlansGb": [15, 20, 30, 40, 50, 80, 100],
+  "alerts": { "enabled": true, "dailyGb": 1.5, "weeklyGb": 8.0, "showToast": true },
+  "weeklyReport": { "enabled": true, "dayOfWeek": "Sunday", "time": "09:00" }
 }
 ```
 
-Cualquier SSID que contenga esos patrones se cuenta como datos moviles.
-
-## Logs
-
-Por defecto en `%USERPROFILE%\PlanMeter\logs\`:
-
-- `mobile.csv` / `mobile_daily.csv` — base para el plan
-- `samples.csv` / `daily_totals.csv` — detalle por adaptador
-- `runs.log` — bitacora
-
 ## Privacidad
 
-Todo es local. No hay telemetria ni envio de datos. `config.json` no se versiona.
+Todo es local. No hay telemetria. `config.json` no se versiona.
 
 ## Licencia
 

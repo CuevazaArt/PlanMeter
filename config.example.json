@@ -15,5 +15,17 @@
     "Hyper-V",
     "WSL"
   ],
-  "planRecommendationMultiplier": 1.4
+  "planRecommendationMultiplier": 1.4,
+  "candidatePlansGb": [15, 20, 30, 40, 50, 80, 100],
+  "alerts": {
+    "enabled": true,
+    "dailyGb": 1.5,
+    "weeklyGb": 8.0,
+    "showToast": true
+  },
+  "weeklyReport": {
+    "enabled": true,
+    "dayOfWeek": "Sunday",
+    "time": "09:00"
+  }
 }
