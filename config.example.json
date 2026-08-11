@@ -1,0 +1,19 @@
+{
+  "logDirectory": "%USERPROFILE%\\PlanMeter\\logs",
+  "runOnStartup": true,
+  "startupDelayMinutes": 2,
+  "intervalHours": 2,
+  "primaryMobileSsidPattern": "Steren",
+  "mobileSsids": [
+    "Steren"
+  ],
+  "ignoreAdapters": [
+    "Loopback",
+    "vEthernet",
+    "Virtual",
+    "Bluetooth",
+    "Hyper-V",
+    "WSL"
+  ],
+  "planRecommendationMultiplier": 1.4
+}

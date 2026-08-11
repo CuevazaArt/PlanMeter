@@ -1,0 +1,16 @@
+﻿# Local config (may contain personal SSID names)
+config.json
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local runtime artifacts (if someone points logs inside the repo)
+logs/
+*.log
+state.json
+analysis_*.csv
