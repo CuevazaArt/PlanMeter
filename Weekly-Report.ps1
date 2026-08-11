@@ -38,7 +38,13 @@ $summary = Get-UsageSummary -Rows $rows
 $allSummary = Get-UsageSummary -Rows $allRows
 $simulation = @()
 if ((Get-RowCount $rows) -gt 0) {
-    $simulation = @(Get-PlanSimulation -Rows $rows -CandidatePlansGb $plans -Multiplier $multiplier)
+    $rawSim = Get-PlanSimulation -Rows $rows -CandidatePlansGb $plans -Multiplier $multiplier
+    # Aplanar si PowerShell anido el array de planes
+    if ($rawSim -is [System.Array] -and $rawSim.Length -eq 1 -and $rawSim[0] -is [System.Array]) {
+        $simulation = @($rawSim[0])
+    } else {
+        $simulation = @($rawSim)
+    }
 }
 
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
