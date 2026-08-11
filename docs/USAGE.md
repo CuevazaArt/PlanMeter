@@ -1,72 +1,25 @@
-﻿# Uso
+﻿# Uso (referencia rapida)
 
-## Medicion manual
+Manual completo: [MANUAL.md](MANUAL.md)
 
-```powershell
-.\Run-Once.ps1
-# o
-.\Measure.ps1 -Reason Manual
-```
-
-## Analisis completo
+## Comandos
 
 ```powershell
-.\Analyze.ps1
+.\Install.ps1              # Admin: instala bot canonico
+.\Uninstall.ps1            # Admin: quita tareas
+.\Run-Once.ps1             # medicion manual
+.\Analyze.ps1              # resumen + simulador
 .\Analyze.ps1 -LastDays 30
+.\Weekly-Report.ps1        # digest semanal ahora
+.\Verify-Persistence.ps1   # chequeo post-reinicio
 ```
 
-Incluye:
+## Tareas automaticas
 
-- promedio / pico / estimado mensual / plan sugerido
-- desglose laboral vs fin de semana
-- simulador de planes candidatos (`corto` / `ajustado` / `holgado`)
-- export CSV de historial y simulacion
+- `PlanMeter_Startup` — al iniciar sesion
+- `PlanMeter_Every2h` — cada 2 horas
+- `PlanMeter_WeeklyReport` — domingo 09:00 (configurable)
 
-## Alertas
-
-En cada medicion, si superas umbrales de `config.json`:
-
-```json
-"alerts": {
-  "enabled": true,
-  "dailyGb": 1.5,
-  "weeklyGb": 8.0,
-  "showToast": true
-}
-```
-
-- Escribe en `alerts.log`
-- Muestra un toast de Windows (si `showToast` es true)
-- Anti-spam: una alerta por tipo y dia
-
-## Reporte semanal
-
-```powershell
-.\Weekly-Report.ps1
-.\Weekly-Report.ps1 -LastDays 7
-```
-
-Genera en la carpeta de logs:
-
-- `weekly_report_YYYY-MM-DD_a_YYYY-MM-DD.md`
-- `weekly_report_YYYY-MM-DD_a_YYYY-MM-DD.csv`
-
-Con `Install.ps1` se programa automaticamente (domingo 09:00 por defecto).
-
-## Archivos de log
+## Logs
 
 `%USERPROFILE%\PlanMeter\logs\`
-
-| Archivo | Uso |
-|---|---|
-| `mobile.csv` / `mobile_daily.csv` | Base del plan |
-| `alerts.log` | Umbrales disparados |
-| `weekly_report_*.md` | Resumen semanal |
-| `plan_simulation_*.csv` | Comparativa de planes |
-| `runs.log` | Bitacora |
-
-## Buenas practicas
-
-1. Corre al menos 14-30 dias antes de contratar.
-2. Ajusta `candidatePlansGb` a las ofertas reales de tu operadora.
-3. Si cambias el SSID del MiFi, actualiza `config.json` y reinstala.

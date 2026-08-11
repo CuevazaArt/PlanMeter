@@ -36,13 +36,16 @@ Luego:
 .\Weekly-Report.ps1
 ```
 
-## Documentacion
+## Manual de uso
+
+**Guia completa:** [docs/MANUAL.md](docs/MANUAL.md)
 
 | Documento | Contenido |
 |---|---|
+| [docs/MANUAL.md](docs/MANUAL.md) | Manual de uso completo |
 | [docs/INSTALL.md](docs/INSTALL.md) | Instalacion, actualizacion y desinstalacion |
-| [docs/USAGE.md](docs/USAGE.md) | Uso diario, alertas, simulador y reportes |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Como funciona por dentro |
+| [docs/USAGE.md](docs/USAGE.md) | Referencia rapida de comandos |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitectura interna |
 
 ## Estructura
 
@@ -54,6 +57,7 @@ PlanMeter/
   Install.ps1
   Uninstall.ps1
   Run-Once.ps1
+  Verify-Persistence.ps1
   config.example.json
   lib/
   docs/
